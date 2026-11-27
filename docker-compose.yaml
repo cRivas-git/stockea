@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:19
+    container_name: stockea-db
+    environment:
+      POSTGRES_USER: stockea
+      POSTGRES_PASSWORD: stockea
+      POSTGRES_DB: stockea
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockea -d stockea"]
+      interval: 5s
+      retries: 5
+
+volumes:
+  pgdata:
