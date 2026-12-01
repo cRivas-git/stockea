@@ -1,7 +1,12 @@
-import {integer, varchar, pgTable, boolean, timestamp, snakeCase} from "drizzle-orm/pg-core";
+import {integer, varchar, pgTable, boolean, timestamp, snakeCase, uuid, pgEnum} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export type NewProduct = typeof productsTable.$inferInsert;
 export type Product = typeof productsTable.$inferSelect;
+
+export type NewUser = typeof usersTable.$inferInsert;
+
+export const roleEnum = pgEnum("role", ["admin", "worker"])
 
 export const categories = pgTable("categories",{
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -20,6 +25,18 @@ export const productsTable = snakeCase.table("products",{
     active: boolean().notNull().default(true),
     deletedAt: timestamp(),
     createdAt: timestamp().notNull().defaultNow(),
-    updatedAt: timestamp().notNull().defaultNow(),
+    updatedAt: timestamp().notNull().defaultNow().$onUpdate(() => new Date()),
     categoryId: integer().references(() => categories.id)
+})
+
+export const usersTable = snakeCase.table("users",{
+    id: uuid().primaryKey().default(sql`uuidv7()`),
+    name: varchar({length: 150}).notNull(),
+    lastname: varchar({length: 150}).notNull(),
+    username: varchar({length: 30}).notNull().unique(),
+    passwordHash: varchar({length: 255}).notNull(),
+    role: roleEnum().notNull().default('worker'),
+    createdAt: timestamp().defaultNow(),
+    updatedAt: timestamp().defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp(),
 })

@@ -7,9 +7,12 @@ export const getProducts = async() => {
 }
 
 export const getProductBySku = async (sku: string) =>{
-    return await db.select()
+
+    const [product] = await db.select()
         .from(productsTable)
         .where(eq(productsTable.sku, sku));
+
+    return product;
 }
 
 export const createProduct = async (data: NewProduct) => {

@@ -1,8 +1,11 @@
-import express from 'express';
+import express, {type NextFunction, type Request, type Response} from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import { pinoHttp } from 'pino-http';
 import logger from "./logger.ts";
+import {z, ZodError} from "zod";
+import productsRoutes from "./modules/products/products.routes.ts";
+import userRoutes from "./modules/users/user.routes.ts";
 
 const app = express();
 
@@ -28,9 +31,25 @@ app.use(
 
 
 //routes
+
+app.use('/api/products', productsRoutes);
+app.use('/api/users', userRoutes);
+
 app.get('/', (req, res) => {
     res.send('index');
 })
 
+
+//error
+app.use((err: unknown, req: Request, res: Response, _next: NextFunction)=>{
+    if(err instanceof ZodError){
+        return res.status(400).json({
+            message: "Datos invalidos",
+            errors: z.flattenError(err).fieldErrors,
+        });
+    }
+    req.log.error(err);
+    res.status(500).json({message: "Error  interno del servidor"});
+})
 
 export default app;
