@@ -6,11 +6,9 @@ import logger from "./logger.ts";
 import {z, ZodError} from "zod";
 import productsRoutes from "./modules/products/products.routes.ts";
 import userRoutes from "./modules/users/user.routes.ts";
+import authRoutes from "./modules/auth/auth.routes.ts";
 
 const app = express();
-
-
-
 
 //global middlewares
 app.use(express.json());
@@ -32,6 +30,7 @@ app.use(
 
 //routes
 
+app.use('/api/auth', authRoutes);
 app.use('/api/products', productsRoutes);
 app.use('/api/users', userRoutes);
 

@@ -5,6 +5,7 @@ export type NewProduct = typeof productsTable.$inferInsert;
 export type Product = typeof productsTable.$inferSelect;
 
 export type NewUser = typeof usersTable.$inferInsert;
+export type User = typeof usersTable.$inferSelect;
 
 export const roleEnum = pgEnum("role", ["admin", "worker"])
 

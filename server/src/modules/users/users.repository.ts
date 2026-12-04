@@ -1,6 +1,6 @@
 import { db } from "../../db/index.ts"
 import {type NewUser, usersTable} from "../../db/schema.ts";
-import {eq, isNull} from "drizzle-orm";
+import {and, eq, isNull} from "drizzle-orm";
 
 export const getUsers = async() =>{
 
@@ -16,6 +16,19 @@ export const getUserById = async(id:string)=>{
 
     return user;
 
+}
+
+export const getUserByUsername = async (username:string)=>{
+
+    const [user] = await db.select()
+        .from(usersTable)
+        .where(
+            and(
+                eq(usersTable.username, username),
+                isNull(usersTable.deletedAt)
+            )
+        );
+    return user;
 }
 
 export const createUser = async (data: NewUser) =>{
